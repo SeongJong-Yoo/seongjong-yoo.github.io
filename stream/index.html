@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STREAM: Energy-based Attention for Editable Dance Motion Generation</title>
+  <meta name="description" content="STREAM (ECCV 2026): a modality-decoupled diffusion transformer where text sets the kinematic structure and music modulates it through a bimodal energy-based attention module.">
+  <meta property="og:title" content="Text Dictates, Music Decorates: Energy-based Attention for Editable Dance Motion Generation">
+  <meta property="og:description" content="STREAM, ECCV 2026. Text-and-music dance generation with zero-shot editing.">
+  <meta property="og:image" content="https://seongjong-yoo.github.io/stream/static/images/architecture.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="venue">ECCV 2026</p>
+    <h1>Text Dictates, Music Decorates</h1>
+    <p class="subtitle">Energy-based Attention for Editable Dance Motion Generation</p>
+
+    <p class="authors">
+      <a href="https://sj-yoo.info/">Seong Jong Yoo</a>,
+      <a href="https://scholar.google.com/citations?hl=en&amp;user=XtVkbf4AAAAJ&amp;view_op=list_works&amp;sortby=pubdate">Siyuan Peng</a>,
+      <span>Felix Gu</span>,
+      <span>Stratis Aloimonos</span>,
+      <a href="http://users.umiacs.umd.edu/~fer/">Cornelia Fermüller</a>
+    </p>
+    <p class="affil">
+      <a href="https://prg.cs.umd.edu/">Perception and Robotics Group</a> · University of Maryland
+    </p>
+
+    <nav class="links">
+      <a class="btn" href="https://link.springer.com/chapter/10.1007/978-3-032-37369-4_14">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM8 13h8v1.5H8V13zm0 3.5h8V18H8v-1.5z"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="https://arxiv.org/abs/2606.22726">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z"/></svg>
+        arXiv
+      </a>
+      <a class="btn" href="https://github.com/SeongJong-Yoo/STREAM">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="https://drive.google.com/drive/folders/1ggjgvGdIVQJTdqOuD68q6Z59-kcszE_M?usp=drive_link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4.97 0 9 1.79 9 4v12c0 2.21-4.03 4-9 4s-9-1.79-9-4V6c0-2.21 4.03-4 9-4zm7 12.27C17.4 15.33 14.86 16 12 16s-5.4-.67-7-1.73V18c0 .73 2.6 2 7 2s7-1.27 7-2v-3.73zm0-6C17.4 9.33 14.86 10 12 10s-5.4-.67-7-1.73V12c0 .73 2.6 2 7 2s7-1.27 7-2V8.27zM12 4C7.6 4 5 5.27 5 6s2.6 2 7 2 7-1.27 7-2-2.6-2-7-2z"/></svg>
+        Dataset
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="wrap teaser">
+    <figure>
+      <div class="video-box">
+        <video controls preload="metadata" playsinline>
+          <source src="static/videos/demo.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>Dance Design Studio demo. Try it out at <a href="https://github.com/SeongJong-Yoo/STREAM">github.com/SeongJong-Yoo/STREAM</a>.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="abstract">
+    <h2>Abstract</h2>
+    <p>Choreographic motion generation poses unique challenges for AI, demanding precise semantic control over complex, temporally structured, and expressive full-body dynamics. While existing models can synthesize motion from music, they remain largely black boxes. Conversely, attempting to condition generation on both text and music frequently leads to modality collapse, where dense acoustic rhythms overwhelm sparse semantic text prompts, destroying user controllability. To resolve this spatial-temporal conflict, we propose STREAM (Structural-Temporal Rhythmic Energy-based Attention for Motion), a modality-decoupled diffusion transformer. STREAM strictly separates conditioning pathways: global text semantics dictate the kinematic structure via Adaptive Layer Normalization (AdaLN), while a novel Bimodal Energy-Based Attention Module (BEAM) routes these features to the musical beat without overwriting the semantics. Central to this effort is Motorica++, a newly curated dataset enriched with domain-specific dance vocabulary and frame-level semantic annotations. Furthermore, to rigorously quantify zero-shot editability, we introduce the Exchange Evaluation Protocol and Editable Dance Score (EDS). Through extensive experiments, STREAM achieves state-of-the-art alignment between motion and music while perfectly preserving choreographic semantics, positioning AI not merely as a reactive synthesizer, but as a controllable, collaborative partner for artistic direction.</p>
+  </section>
+
+  <section class="wrap" id="method">
+    <h2>Architecture</h2>
+    <figure class="wide">
+      <a href="static/images/architecture.png" target="_blank" rel="noopener"><img src="static/images/architecture.png" alt="Overview of STREAM: text conditioning through AdaLN and the BEAM module aligning motion to music." loading="lazy"></a>
+      <figcaption><b>Figure 2.</b> Overview of STREAM. (a) <i>Left</i>: STREAM is first controlled by text (high-level concept and a low-level detailed description). Second, the music condition modulates the motion via the music alignment energy function, transforming general motion into <i>dance-like</i> motion aligned to musical beats. (b) <i>Right</i>: The Bimodal Energy Attention Module (BEAM) adaptively updates the text conditions (red line) via MAP estimation, and global text information is applied through AdaLN modulation.</figcaption>
+    </figure>
+
+    <div class="eq-grid">
+      <div class="eq-card">
+        <h3><a href="https://ml-jku.github.io/hopfield-layers/">Relation to Modern Hopfield Networks and Self-Attention</a></h3>
+        <div class="eq" data-tex="E(X,\xi)=-\log \sum_i \exp (\beta x_i^\top \xi_i) + \frac{1}{2}\xi^\top \xi + C">E(X,\xi)=-\log \sum_i \exp (\beta x_i^\top \xi_i) + \frac{1}{2}\xi^\top \xi + C</div>
+        <div class="eq" data-tex="\xi_{\text{new}}=X\mathrm{Softmax}(\beta X^\top \xi)">\xi_{\text{new}}=X\mathrm{Softmax}(\beta X^\top \xi)</div>
+      </div>
+      <div class="eq-card">
+        <h3>Proposed New Energy Function</h3>
+        <div class="eq" data-tex="E(Q,K_t,K_m)=-\beta^{-1}\sum_i \mathrm{lse}(A_l, \beta) + \mathcal{R}(Q, K_m)">E(Q,K_t,K_m)=-\beta^{-1}\sum_i \mathrm{lse}(A_l, \beta) + \mathcal{R}(Q, K_m)</div>
+      </div>
+      <div class="eq-card">
+        <h3>Musical Alignment</h3>
+        <div class="eq" data-tex="\mathcal{R}(Q, K_m)=-\sum_{i,j}(S_m)_{ij}\cdot (q_i^\top q_j)">\mathcal{R}(Q, K_m)=-\sum_{i,j}(S_m)_{ij}\cdot (q_i^\top q_j)</div>
+      </div>
+      <div class="eq-card">
+        <h3>Forward Path (BEAM Layer)</h3>
+        <div class="eq" data-tex="Q_{\text{new}}=Q-\eta\nabla_Q E(Q, K_t,K_m)\approx \underbrace{\mathrm{Softmax}(d^{-1/2}A)V_t}_{\text{Dual Attractor}} - \underbrace{\gamma_d \nabla_Q \mathcal{R}(Q,K_m)}_{\text{Musical Alignment Drift}}">Q_{\text{new}}=Q-\eta\nabla_Q E(Q, K_t,K_m)\approx \underbrace{\mathrm{Softmax}(d^{-1/2}A)V_t}_{\text{Dual Attractor}} - \underbrace{\gamma_d \nabla_Q \mathcal{R}(Q,K_m)}_{\text{Musical Alignment Drift}}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="results">
+    <h2>Results</h2>
+    <figure class="wide">
+      <a href="static/images/quality.png" target="_blank" rel="noopener"><img src="static/images/quality.png" alt="Dance motion editing example: Charleston Opposites edited to Side to Side, then to Knock Knees." loading="lazy"></a>
+      <figcaption><b>Figure 5.</b> Visualization of dance motion editing example. The original motion contains two dance techniques: Charleston Opposites (green) and Charleston Messaround (blue). We first edit Charleston Opposites to Charleston Side to Side (red) while preserving the other. Similarly, we can edit one more time to Charleston Knock Knees (yellow).</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="dataset">
+    <h2>Dataset</h2>
+    <figure class="wide">
+      <a href="static/images/dataset.png" target="_blank" rel="noopener"><img src="static/images/dataset.png" alt="Genre distribution of Motorica++ and example dance descriptions." loading="lazy"></a>
+      <figcaption><b>Figure 6.</b> Genre distribution and Motorica++ dance description examples.</figcaption>
+    </figure>
+
+    <h3 class="sub">Examples</h3>
+    <div class="filters" role="group" aria-label="Filter examples by genre">
+      <button class="chip active" data-genre="all">All</button>
+      <button class="chip" data-genre="charleston">Charleston</button>
+      <button class="chip" data-genre="hip_hop">Hip hop</button>
+      <button class="chip" data-genre="krump">Krump</button>
+      <button class="chip" data-genre="locking">Locking</button>
+      <button class="chip" data-genre="popping">Popping</button>
+    </div>
+
+    <div class="examples">
+      <article class="ex" data-genre="charleston">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/charleston_double.mp4" type="video/mp4"></video></div>
+        <p class="tag">Charleston</p>
+        <h4>Double</h4>
+        <p class="desc">The person repeatedly performs a step-side-kick-step sequence while balancing on the supporting leg. Throughout the movement, the arms are held out to the sides with elbows slightly bent for balance. While stepping, the person slowly rotates in one direction.</p>
+      </article>
+      <article class="ex" data-genre="charleston">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/charleston_hip_sway.mp4" type="video/mp4"></video></div>
+        <p class="tag">Charleston</p>
+        <h4>Hip sway</h4>
+        <p class="desc">The figure sways its hips from side to side while taking small, alternating steps forward. Initially, the arms are held out to the sides, then raised straight up, and finally held sideways with bent elbows.</p>
+      </article>
+      <article class="ex" data-genre="charleston">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/charleston_jazz_square.mp4" type="video/mp4"></video></div>
+        <p class="tag">Charleston</p>
+        <h4>Jazz square</h4>
+        <p class="desc">The person performs a jazz square by stepping forward with the left foot, crossing the right foot over the left, stepping back on the left, and stepping out to the right. Throughout the four-step sequence, their arms remain bent and swing loosely in rhythm with their legs.</p>
+      </article>
+      <article class="ex" data-genre="charleston">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/charleston_skating_step.mp4" type="video/mp4"></video></div>
+        <p class="tag">Charleston</p>
+        <h4>Skating step</h4>
+        <p class="desc">The person alternates kicking each leg forward while holding both arms straight out to the sides. The rhythm of the kicks creates a subtle wave-like motion throughout their body.</p>
+      </article>
+      <article class="ex" data-genre="hip_hop">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/hip_hop_biz_markie.mp4" type="video/mp4"></video></div>
+        <p class="tag">Hip hop</p>
+        <h4>Biz Markie</h4>
+        <p class="desc">A person stands slightly bent over with their arms extended straight out to the sides at shoulder height. They bend their torso to the right and push their arms forward while stepping back, then hop to the left and thrust their arms upward. Next, they lean to the left, thrusting the right arm forward and the left arm back, before straightening with their arms at their sides. They jump sideways to the left and push their arms up, then lean forward and push their arms out, before straightening and repeating the movement to the right. After jumping to the left and repeating the sequence again, they bend their elbows, shift their shoulders from side to side, and straighten. Finally, they jump to the center and thrust their arms out at shoulder height, then rotate clockwise and extend the right arm forward while keeping the left arm at their side.</p>
+      </article>
+      <article class="ex" data-genre="hip_hop">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/hip_hop_body_roll_up.mp4" type="video/mp4"></video></div>
+        <p class="tag">Hip hop</p>
+        <h4>Body roll up</h4>
+        <p class="desc">A person performs a body roll, starting from a crouch and pushing their hips forward and up. The motion flows sequentially up the torso and through the head as the body straightens.</p>
+      </article>
+      <article class="ex" data-genre="hip_hop">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/hip_hop_crisscross.mp4" type="video/mp4"></video></div>
+        <p class="tag">Hip hop</p>
+        <h4>Crisscross</h4>
+        <p class="desc">Starting from a crouched position, the individual crosses one leg in front of the other while pulling their arms inward. They then uncross their legs by stepping one foot out to the side and extending their arms back out. This movement is repeated rhythmically, alternating legs with each step.</p>
+      </article>
+      <article class="ex" data-genre="hip_hop">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/hip_hop_gucci.mp4" type="video/mp4"></video></div>
+        <p class="tag">Hip hop</p>
+        <h4>Gucci</h4>
+        <p class="desc">A person hops from side to side on both feet while swinging their elbows forward in rhythm with the jumps. In the middle of the movement, the person performs a squat.</p>
+      </article>
+      <article class="ex" data-genre="krump">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/krump_chest_hit.mp4" type="video/mp4"></video></div>
+        <p class="tag">Krump</p>
+        <h4>Chest hit</h4>
+        <p class="desc">The performer adopts a wide stance with their arms held forward, elbows bent, and forearms angled downward. They lean back and swing their forearms back and forth, then straighten to push both arms and the left leg forward. Stepping back with the left leg, they bend over and punch both arms forward, then swing both arms back while turning slightly clockwise as they continue to step back.</p>
+      </article>
+      <article class="ex" data-genre="krump">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/krump_leg_swing_slow.mp4" type="video/mp4"></video></div>
+        <p class="tag">Krump</p>
+        <h4>Leg swing slow</h4>
+        <p class="desc">The person balances on their right leg with arms raised forward and a bent torso, slowly swinging the left leg from back to front. Then, they stand on the left leg while kicking and swinging the right leg without letting it touch the ground.</p>
+      </article>
+      <article class="ex" data-genre="locking">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/locking_uncle_sams_points.mp4" type="video/mp4"></video></div>
+        <p class="tag">Locking</p>
+        <h4>Uncle Sam's points</h4>
+        <p class="desc">Starting from a standing position, the person extends their right arm straight forward while holding their left arm downward. They then extend both arms straight out to the sides and bring them back toward the body. Finally, the person repeatedly folds and extends their right arm side-to-side while holding their left arm straight out to the side.</p>
+      </article>
+      <article class="ex" data-genre="popping">
+        <div class="video-box"><video controls preload="metadata" playsinline><source src="static/videos/popping_robot.mp4" type="video/mp4"></video></div>
+        <p class="tag">Popping</p>
+        <h4>Robot</h4>
+        <p class="desc">Starting from a standing position with both forearms held in front of the chest, the person opens their chest by pulling their bent elbows back. They then bow forward while maintaining a scarecrow-like upper-body posture. After swinging their arms side to side and back and forth, they lower themselves into a squat. Finally, they swing their arms forward with their knees turned inward and bring the left leg toward the right.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="bibtex">
+    <h2>BibTeX</h2>
+    <div class="code-block">
+      <div class="code-head"><span>bibtex</span><button class="copy" type="button" data-target="bib">Copy</button></div>
+<pre id="bib">@inproceedings{yoo2026stream,
+  title     = {Text Dictates, Music Decorates: Energy-based Attention for Editable Dance Motion Generation},
+  author    = {Yoo, Seong Jong and Peng, Siyuan and Gu, Felix and Aloimonos, Stratis and Fermüller, Cornelia},
+  journal   = {European Conference on Computer Vision, ECCV},
+  year      = {2026},
+}</pre>
+    </div>
+  </section>
+
+  <section class="wrap" id="license">
+    <h2>License</h2>
+    <p>STREAM and Motorica++ are available for non-commercial and research use only and may not be redistributed and should follow requirements under the conditions detailed on the <a href="https://github.com/SeongJong-Yoo/STREAM?tab=License-1-ov-file">license page</a>. For commercial licensing or if you have any questions, please get in touch with us at <a href="mailto:yoosj@umd.edu">yoosj@umd.edu</a>.</p>
+    <p>The copyright of the original Motorica dance dataset belongs to <a href="https://github.com/simonalexanderson/MotoricaDanceDataset/">github.com/simonalexanderson/MotoricaDanceDataset</a>.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Seong Jong Yoo · University of Maryland · <a href="https://sj-yoo.info/">sj-yoo.info</a></p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>
