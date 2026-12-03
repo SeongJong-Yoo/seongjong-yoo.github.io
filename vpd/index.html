@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPD: Variance Path Diffusion</title>
+  <meta name="description" content="Variance Path Diffusion: per-region noise schedules for inpainting and motion in-betweening, with one allocation parameter applied at sampling time.">
+  <meta property="og:title" content="Variance Path Diffusion: Per-Region Noise Schedules for Inpainting and Motion In-Betweening">
+  <meta property="og:description" content="One model, one allocation parameter: unconditional generation, editing, inpainting, and motion in-betweening.">
+  <meta property="og:image" content="https://seongjong-yoo.github.io/vpd/static/images/teaser.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css?v=2">
+  <script>
+    // Apply the saved theme before first paint. Default is light.
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  </script>
+</head>
+<body>
+
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark theme" title="Light / dark">
+  <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A9 9 0 0 1 9.5 3a.5.5 0 0 0-.65-.6A10 10 0 1 0 21.6 15.15a.5.5 0 0 0-.6-.65z"/></svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0-5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 17.5a1 1 0 0 1 1 1V22a1 1 0 1 1-2 0v-1.5a1 1 0 0 1 1-1zM4.22 4.22a1 1 0 0 1 1.42 0l1.06 1.06a1 1 0 1 1-1.42 1.42L4.22 5.64a1 1 0 0 1 0-1.42zm13.08 13.08a1 1 0 0 1 1.42 0l1.06 1.06a1 1 0 0 1-1.42 1.42l-1.06-1.06a1 1 0 0 1 0-1.42zM2 12a1 1 0 0 1 1-1h1.5a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm17.5 0a1 1 0 0 1 1-1H22a1 1 0 1 1 0 2h-1.5a1 1 0 0 1-1-1zM4.22 19.78a1 1 0 0 1 0-1.42l1.06-1.06a1 1 0 1 1 1.42 1.42l-1.06 1.06a1 1 0 0 1-1.42 0zM17.3 6.7a1 1 0 0 1 0-1.42l1.06-1.06a1 1 0 1 1 1.42 1.42L18.72 6.7a1 1 0 0 1-1.42 0z"/></svg>
+</button>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Variance Path Diffusion</h1>
+    <p class="subtitle">Per-Region Noise Schedules for Inpainting and Motion In-Betweening</p>
+
+    <p class="authors">
+      <a href="https://sj-yoo.info/">Seong Jong Yoo</a>,
+      <span>Vaishnavi S Patil</span>,
+      <span>Joseph JaJa</span>,
+      <a href="https://robotics.umd.edu/clark/faculty/350/Yiannis-Aloimonos">Yiannis Aloimonos</a>,
+      <a href="http://users.umiacs.umd.edu/~fer/">Cornelia Fermüller</a>
+    </p>
+    <p class="affil">University of Maryland</p>
+
+    <nav class="links">
+      <span class="btn soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM8 13h8v1.5H8V13zm0 3.5h8V18H8v-1.5z"/></svg>
+        Paper <small>(coming soon)</small>
+      </span>
+      <span class="btn soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z"/></svg>
+        arXiv <small>(coming soon)</small>
+      </span>
+      <span class="btn soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Code <small>(coming soon)</small>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="wrap teaser">
+    <figure class="wide">
+      <a href="static/images/teaser.png" target="_blank" rel="noopener"><img src="static/images/teaser.png" alt="Overview: one ratio gamma assigns each region its own noise level, across time for motion in-betweening and across space for images." loading="lazy"></a>
+      <figcaption><b>Overview.</b> Variance Path Diffusion assigns each region its own noise level through a single ratio γ (center: masked regions start fully noised, the rest near the observation). The same model and the same γ serve both axes: across time in motion in-betweening (left), and across space in images (right). Larger γ preserves more of the observation; γ = 1 is unconditional generation.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="abstract">
+    <h2>Abstract</h2>
+    <p>Diffusion models corrupt each coordinate on a single, predefined noise schedule, yet most conditional tasks, such as inpainting, local editing, and motion in-betweening, require noise levels that differ across space and time. Existing methods specify such region-wise schedules separately for each task. We study the problem by treating the variance as a random variable. Variance Path Diffusion (VPD) models the cumulative noise as a Gamma process pinned in expectation to a nominal schedule, making variance allocation a free design variable. We show that under a shared rate, a well-behaved low-noise regime forces the path to be nearly deterministic, and repair it with a Time-Varying-Rate (TVR) construction based on Beta thinning, which restores admissible VPD properties while leaving the marginals intact, and show that the randomness of the path is bounded and empirically does not affect quality. What remains is structure. A single allocation parameter γ, applied at sampling time to one model trained once, spans unconditional generation, editing, and inpainting. VPD covers temporal allocation for motion. VPD achieves the lowest or tied all-joint keyframe error on HumanML3D in-betweening, and sets a new state of the art for inpainting on FFHQ, LSUN Bedroom, and ImageNet.</p>
+  </section>
+
+  <section class="wrap" id="method">
+    <h2>Method</h2>
+
+    <div class="method-block">
+      <h3>Variance Path Diffusion (with shared rate)</h3>
+      <p>The variance increments are random. They are Gamma variables with a shared rate, so the cumulative variance is a Gamma process whose mean is pinned to the nominal schedule. Conditioned on the realized path, the forward marginal is Gaussian and the reverse step is a Brownian bridge, so the path can be drawn once before sampling.</p>
+      <div class="eq-card">
+        <div class="eq" data-tex="B_t=\sum_{s\le t}\beta_s\sim\mathrm{Ga}(A_t,b),\qquad \mathbb{E}[B_t]=\bar\sigma_t^2,\qquad q(x_t\mid x_0,B_t)=\mathcal{N}(x_0,B_t I)">B_t=\sum_{s\le t}\beta_s\sim\mathrm{Ga}(A_t,b),\qquad \mathbb{E}[B_t]=\bar\sigma_t^2,\qquad q(x_t\mid x_0,B_t)=\mathcal{N}(x_0,B_t I)</div>
+        <div class="eq" data-tex="x_{t-1}=(1-w)\,x_t+w\,x_0+\sqrt{w(1-w)B_t}\,z,\qquad w=\beta_t/B_t\sim\mathrm{Beta}(a_t,A_{t-1})">x_{t-1}=(1-w)\,x_t+w\,x_0+\sqrt{w(1-w)B_t}\,z,\qquad w=\beta_t/B_t\sim\mathrm{Beta}(a_t,A_{t-1})</div>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <h3>VPD-TVR</h3>
+      <p>With a shared rate, the endpoint ratio of the shape is fixed at σ<sub>min</sub><sup>2</sup>/σ<sub>max</sub><sup>2</sup> for any schedule, step count, or scale κ. A well-behaved low-noise regime then forces a nearly deterministic path, and in training 96% of draws collapse onto σ<sub>min</sub> (figure below).</p>
+      <figure class="wide">
+        <a href="static/images/degenerate_band.png" target="_blank" rel="noopener"><img src="static/images/degenerate_band.png" alt="Clipping probability, nominal against realized noise levels, and FID against the shape exponent." loading="lazy"></a>
+        <figcaption>σ ∈ [0.002, 80], A<sub>t</sub> = κφ<sub>t</sub><sup>η</sup>. (a) Clipping probability against nominal level, η = 1; pink marks where the median draw is clipped at κ = 20. (b) Nominal against realized training levels, η = 1, κ = 20: 96% collapse onto σ<sub>min</sub>. (c) Motion in-betweening FID against η, where η = 1 is the shared-rate construction.</figcaption>
+      </figure>
+      <p>The time-varying rate (TVR) construction frees the rate by replacing the sum with a product (Beta thinning). The marginals stay exact, and the shape profile A<sub>t</sub> = κφ<sub>t</sub><sup>η</sup> becomes a design choice where η = 1 is the shared rate VPD.</p>
+      <div class="eq-card">
+        <div class="eq" data-tex="B_T\sim\mathrm{Ga}(A_T,b_T),\qquad B_{t-1}=\zeta_t V_t B_t,\qquad V_t\sim\mathrm{Beta}(A_{t-1},A_t-A_{t-1}),\qquad \zeta_t=b_t/b_{t-1}">B_T\sim\mathrm{Ga}(A_T,b_T),\qquad B_{t-1}=\zeta_t V_t B_t,\qquad V_t\sim\mathrm{Beta}(A_{t-1},A_t-A_{t-1}),\qquad \zeta_t=b_t/b_{t-1}</div>
+        <div class="eq" data-tex="\Rightarrow\quad B_t\sim\mathrm{Ga}(A_t,b_t)\ \text{for every } t">\Rightarrow\quad B_t\sim\mathrm{Ga}(A_t,b_t)\ \text{for every } t</div>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <h3>Region-Aware</h3>
+      <figure class="wide narrow">
+        <a href="static/images/region_aware.png" target="_blank" rel="noopener"><img src="static/images/region_aware.png" alt="Masked region G1 = M gets variance gamma_1 squared times the shared path; the rest G2 = M complement gets gamma_2 squared; gamma_1 much larger than gamma_2." loading="lazy"></a>
+      </figure>
+      <p>One scalar TVR path is scaled per region and normalized so that the pixel-averaged variance stays on the nominal schedule. The level ratio γ = γ<sub>1</sub>/γ<sub>2</sub> moves one model, trained once, from unconditional generation (γ = 1) through local editing (moderate γ) to inpainting (γ ≫ 1). The mask is chosen at sampling time and can take any shape. In motion the same construction runs along time, with keyframes as the preserved region.</p>
+      <div class="eq-card">
+        <div class="eq" data-tex="B_t^{(g)}=\gamma_g^2\,\tilde B_t,\qquad f\gamma_1^2+(1-f)\gamma_2^2=1,\qquad \gamma=\gamma_1/\gamma_2">B_t^{(g)}=\gamma_g^2\,\tilde B_t,\qquad f\gamma_1^2+(1-f)\gamma_2^2=1,\qquad \gamma=\gamma_1/\gamma_2</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="results">
+    <h2>Results</h2>
+
+    <div class="result-block">
+      <h3>Inpainting</h3>
+      <figure class="wide">
+        <a href="static/images/inpainting_comparison.jpg" target="_blank" rel="noopener"><img src="static/images/inpainting_comparison.jpg" alt="Inpainting comparison on FFHQ and LSUN Bedroom: input, DDNM, DPS, and ours." loading="lazy"></a>
+        <figcaption>Qualitative comparison with DDNM (Wang et al., 2022), DPS (Chung et al., 2024), and VPD (ours) on FFHQ and LSUN Bedroom. For DDNM and DPS, we use our finetuned ADM model with 100 NFE, the same as VPD.</figcaption>
+      </figure>
+    </div>
+
+    <div class="result-block">
+      <h3>In-betweening</h3>
+      <div class="clip-player">
+        <div class="video-box">
+          <video controls autoplay muted loop playsinline preload="metadata" src="static/videos/compare4_wide_circle_sparse20.mp4"></video>
+        </div>
+        <div class="filters" role="group" aria-label="Choose a clip">
+          <button class="chip active" data-src="static/videos/compare4_wide_circle_sparse20.mp4" data-caption="Prompt: &quot;a person walking by making a large circle&quot;, one keyframe every 20 frames (10 keyframes).">Large circle</button>
+          <button class="chip" data-src="static/videos/compare4_inbetween_004473.mp4" data-caption="HumanML3D test clip 004473.">004473</button>
+          <button class="chip" data-src="static/videos/compare4_inbetween_007598.mp4" data-caption="HumanML3D test clip 007598.">007598</button>
+          <button class="chip" data-src="static/videos/compare4_inbetween_M000904.mp4" data-caption="HumanML3D test clip M000904.">M000904</button>
+        </div>
+        <figcaption><span class="clip-caption">Prompt: "a person walking by making a large circle", one keyframe every 20 frames (10 keyframes).</span> Purple: given keyframe poses (ground truth); orange: generated poses, with the generated root trajectory on the floor. All methods receive identical keyframes; OmniControl is conditioned on their root positions only.</figcaption>
+      </div>
+
+      <figure class="wide-video" style="margin-top: 28px;">
+        <div class="video-box">
+          <video controls autoplay muted loop playsinline preload="metadata" src="static/videos/text_control_both10_008463.mp4"></video>
+        </div>
+        <figcaption>Different text-conditioned in-between generation with the same keyframes (purple: frames 0–12 and 119–131 of 132).</figcaption>
+      </figure>
+    </div>
+
+    <div class="result-block">
+      <h3>Continuum</h3>
+      <figure class="wide">
+        <a href="static/images/gradual_editing.jpg" target="_blank" rel="noopener"><img src="static/images/gradual_editing.jpg" alt="Gradual editing on ImageNet 256 as gamma sweeps from 8000 to 1." loading="lazy"></a>
+        <figcaption>Gradual editing on ImageNet 256 with classifier-free guidance: horse to zebra (rows 1–2), dog to cat (rows 3–4), and bird to macaw (rows 5–6). Column 1 shows the input with the mask; columns 2–10 sweep γ from 8000 to 1. Higher γ preserves more of the region outside the mask, and γ = 1 is full regeneration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap" id="bibtex">
+    <h2>BibTeX</h2>
+    <div class="code-block">
+      <div class="code-head"><span>bibtex</span><button class="copy" type="button" data-target="bib">Copy</button></div>
+<pre id="bib">@article{yoo2026vpd,
+  title   = {Variance Path Diffusion: Per-Region Noise Schedules for
+             Inpainting and Motion In-Betweening},
+  author  = {Yoo, Seong Jong and Patil, Vaishnavi S and JaJa, Joseph and
+             Aloimonos, Yiannis and Fermüller, Cornelia},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026},
+}</pre>
+    </div>
+  </section>
+
+  <section class="wrap" id="license">
+    <h2>License</h2>
+    <p>VPD is available for non-commercial and research use only.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Seong Jong Yoo · University of Maryland · <a href="https://sj-yoo.info/">sj-yoo.info</a></p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="static/js/main.js?v=1"></script>
+</body>
+</html>
