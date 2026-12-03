@@ -1,4 +1,15 @@
 document.addEventListener("DOMContentLoaded", function () {
+  // Light / dark toggle (top-right). The choice is kept per visitor.
+  var toggle = document.querySelector(".theme-toggle");
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var root = document.documentElement;
+      var dark = root.dataset.theme !== "dark";
+      if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    });
+  }
+
   // Equations: render with KaTeX; raw TeX stays visible if KaTeX fails to load.
   if (window.katex) {
     document.querySelectorAll(".eq[data-tex]").forEach(function (el) {

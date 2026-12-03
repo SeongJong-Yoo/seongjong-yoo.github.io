@@ -12,19 +12,44 @@
   --wrap: 920px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --bg-soft: #171a21;
-    --text: #e8eaee;
-    --muted: #9aa1ad;
-    --border: #262a33;
-    --accent: #8ea2ff;
-    --btn-bg: #e8eaee;
-    --btn-text: #0f1115;
-    --code-bg: #171a21;
-  }
+/* Dark theme only when chosen with the toggle (stored per visitor). */
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg-soft: #171a21;
+  --text: #e8eaee;
+  --muted: #9aa1ad;
+  --border: #262a33;
+  --accent: #8ea2ff;
+  --btn-bg: #e8eaee;
+  --btn-text: #0f1115;
+  --code-bg: #171a21;
+  color-scheme: dark;
 }
+:root[data-theme="dark"] figure img { padding: 10px; }
+
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.theme-toggle:hover { border-color: var(--muted); }
+.theme-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
